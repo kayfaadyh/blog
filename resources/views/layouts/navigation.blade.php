@@ -1,4 +1,9 @@
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+    @php
+        $isAdmin = auth()->check() && (auth()->user()->is_admin || auth()->user()->role === 'admin');
+        $unreadMessagesCount = $isAdmin ? \App\Models\Contact::where('is_read', false)->count() : 0;
+    @endphp
+
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -10,7 +15,7 @@
                     </a>
                 </div>
 
-                <!-- Navigation Links (Home, About, Education, Projects) -->
+                <!-- Navigation Links (Home, About, Education, Projects, Contact / Pesan Masuk) -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex items-center">
                     <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
                         {{ __('Home') }}
@@ -25,13 +30,28 @@
                     </x-nav-link>
 
                     {{-- Menu Projects --}}
-                    @if(auth()->check() && (auth()->user()->is_admin || auth()->user()->role === 'admin'))
+                    @if($isAdmin)
                         <x-nav-link :href="route('post.projects.index')" :active="request()->routeIs('post.projects.*') || request()->routeIs('projects.index')">
                             {{ __('Projects') }}
+                        </x-nav-link>
+
+                        {{-- Menu Pesan Masuk khusus Admin --}}
+                        <x-nav-link :href="route('contacts.index')" :active="request()->routeIs('contacts.*')" class="inline-flex items-center gap-1.5">
+                            <span>{{ __('Pesan Masuk') }}</span>
+                            @if($unreadMessagesCount > 0)
+                                <span class="px-2 py-0.5 text-[11px] font-bold leading-none bg-red-600 text-white rounded-full">
+                                    {{ $unreadMessagesCount }}
+                                </span>
+                            @endif
                         </x-nav-link>
                     @else
                         <x-nav-link :href="route('projects.index')" :active="request()->routeIs('projects.index')">
                             {{ __('Projects') }}
+                        </x-nav-link>
+
+                        {{-- Menu Contact khusus Public / User Biasa --}}
+                        <x-nav-link :href="route('contact')" :active="request()->routeIs('contact')">
+                            {{ __('Contact') }}
                         </x-nav-link>
                     @endif
                 </div>
@@ -58,10 +78,23 @@
                                 {{ __('Profile') }}
                             </x-dropdown-link>
 
-                            {{-- Menu manage skills khusus untuk role admin --}}
-                            @if(auth()->user()->is_admin || auth()->user()->role === 'admin')
+                            {{-- Menu khusus untuk role admin --}}
+                            @if($isAdmin)
+                                <x-dropdown-link :href="route('post.dashboard.index')">
+                                    {{ __('Dashboard') }}
+                                </x-dropdown-link>
+
                                 <x-dropdown-link :href="route('post.skills.index')">
                                     {{ __('Manage Skills') }}
+                                </x-dropdown-link>
+
+                                <x-dropdown-link :href="route('contacts.index')" class="flex items-center justify-between">
+                                    <span>{{ __('Pesan Masuk') }}</span>
+                                    @if($unreadMessagesCount > 0)
+                                        <span class="px-1.5 py-0.5 text-[11px] font-bold bg-red-100 text-red-700 rounded-full">
+                                            {{ $unreadMessagesCount }}
+                                        </span>
+                                    @endif
                                 </x-dropdown-link>
                             @endif
 
@@ -111,13 +144,26 @@
                 {{ __('Education') }}
             </x-responsive-nav-link>
 
-            @if(auth()->check() && (auth()->user()->is_admin || auth()->user()->role === 'admin'))
+            @if($isAdmin)
                 <x-responsive-nav-link :href="route('post.projects.index')" :active="request()->routeIs('post.projects.*')">
                     {{ __('Projects') }}
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('contacts.index')" :active="request()->routeIs('contacts.*')" class="flex items-center justify-between">
+                    <span>{{ __('Pesan Masuk') }}</span>
+                    @if($unreadMessagesCount > 0)
+                        <span class="px-2 py-0.5 text-xs font-bold bg-red-600 text-white rounded-full">
+                            {{ $unreadMessagesCount }}
+                        </span>
+                    @endif
                 </x-responsive-nav-link>
             @else
                 <x-responsive-nav-link :href="route('projects.index')" :active="request()->routeIs('projects.index')">
                     {{ __('Projects') }}
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('contact')" :active="request()->routeIs('contact')">
+                    {{ __('Contact') }}
                 </x-responsive-nav-link>
             @endif
         </div>
@@ -134,9 +180,17 @@
                         {{ __('Profile') }}
                     </x-responsive-nav-link>
 
-                    @if(auth()->user()->is_admin || auth()->user()->role === 'admin')
+                    @if($isAdmin)
+                        <x-responsive-nav-link :href="route('post.dashboard.index')">
+                            {{ __('Dashboard') }}
+                        </x-responsive-nav-link>
+
                         <x-responsive-nav-link :href="route('post.skills.index')">
                             {{ __('Manage Skills') }}
+                        </x-responsive-nav-link>
+
+                        <x-responsive-nav-link :href="route('contacts.index')">
+                            {{ __('Pesan Masuk') }}
                         </x-responsive-nav-link>
                     @endif
 

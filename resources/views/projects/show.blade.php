@@ -3,6 +3,10 @@
 @section('title', $project->title . ' - Detail Proyek')
 
 @section('content')
+@php
+    $isAdmin = auth()->check() && (auth()->user()->is_admin || auth()->user()->role === 'admin');
+@endphp
+
 <div class="w-full max-w-4xl my-auto space-y-4">
     <h1 class="text-3xl sm:text-4xl font-bold text-black">{{ $project->title }}</h1>
     
@@ -20,7 +24,7 @@
     </p>
 
     <div class="flex items-center space-x-2 text-sm pt-4">
-        @if(auth()->check())
+        @if($isAdmin)
             <a href="{{ route('post.projects.edit', $project->id) }}" class="text-[#040084] hover:underline">Edit</a>
             <span class="text-slate-800">|</span>
             
@@ -32,9 +36,10 @@
                 </button>
             </form>
             <span class="text-slate-800">|</span>
+            <a href="{{ route('post.projects.index') }}" class="text-[#040084] hover:underline">Back to List</a>
+        @else
+            <a href="{{ route('projects.index') }}" class="text-[#040084] hover:underline">Back to List</a>
         @endif
-        
-        <a href="{{ route('projects.index') }}" class="text-[#040084] hover:underline">Back to List</a>
     </div>
 
     {{-- ================= BAGIAN GALERI & UPLOAD ================= --}}
@@ -52,7 +57,7 @@
 
                         {{-- 2. Area Kontrol Form di Bawah Gambar --}}
                         <div class="p-4 space-y-3 bg-white">
-                            @if(!auth()->check())
+                            @if(!$isAdmin)
                                 <p class="text-sm text-slate-700 font-medium">
                                     {{ $img->caption ?: 'Tidak ada caption' }}
                                 </p>
@@ -108,7 +113,7 @@
     @endif
 
     {{-- Form Upload Galeri Baru --}}
-    @if(auth()->check())
+    @if($isAdmin)
         <div class="mt-8 p-6 bg-slate-50 border border-black rounded-2xl space-y-3">
             <h4 class="font-bold text-lg text-black">Tambah Foto Galeri</h4>
             <p class="text-xs text-slate-600 mb-2">Maksimal 10 gambar per proyek. Lebar minimal 800px.</p>
@@ -132,6 +137,7 @@
 
 </div>
 
+@if($isAdmin)
 <script>
     function confirmDelete() {
         if (confirm('Apakah Anda yakin ingin menghapus proyek ini?')) {
@@ -139,4 +145,5 @@
         }
     }
 </script>
+@endif
 @endsection

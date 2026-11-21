@@ -5,7 +5,7 @@
     <h1 class="text-4xl sm:text-5xl font-bold text-black">Dashboard</h1>
 
     {{-- Grid Card Statistik --}}
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         <x-stat-card label="Projects" :value="$totalProjects" color="text-[#040084]" />
         <x-stat-card label="Categories" :value="$totalCategories" color="text-green-600" />
         <x-stat-card label="Technologies" :value="$totalTechnologies" color="text-purple-600" />
@@ -13,6 +13,22 @@
         
         <x-stat-card label="Published" :value="$totalPublished" color="text-emerald-600" />
         <x-stat-card label="Draft" :value="$totalDraft" color="text-amber-600" />
+
+        {{-- Card Messages (Latihan 4) --}}
+        <a href="{{ route('contacts.index') }}" class="p-5 bg-white border border-black rounded-2xl flex flex-col justify-between hover:bg-slate-50 transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-slate-600">Messages</span>
+                @if($unreadMessages > 0)
+                    <span class="px-2 py-0.5 text-xs font-semibold bg-red-100 text-red-700 rounded-full">
+                        {{ $unreadMessages }} Unread
+                    </span>
+                @endif
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-3xl font-bold text-rose-600">{{ $totalMessages }}</span>
+                <span class="text-xs font-semibold text-[#040084]">Lihat &rarr;</span>
+            </div>
+        </a>
     </div>
 
     <div class="p-6 bg-white border border-black rounded-2xl space-y-4">
