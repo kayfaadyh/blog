@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Project;
 use App\Models\Category;
 use App\Models\Technology;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -66,9 +67,17 @@ class ProjectController extends Controller
         }
 
         $perPage = $request->input('per_page', 10);
+        // Query projects dengan search/filter TIDAK di-cache
         $projects = $query->paginate($perPage)->withQueryString();
-        $categories = Category::orderBy('name')->get();
-        $technologies = Technology::orderBy('name')->get();
+
+        // Data dropdown kategori & teknologi DI-CACHE
+        $categories = Cache::remember('portfolio.categories', 3600, function () {
+            return Category::orderBy('name')->get();
+        });
+
+        $technologies = Cache::remember('portfolio.technologies', 3600, function () {
+            return Technology::orderBy('name')->get();
+        });
 
         // Arahkan ke view admin jika diakses melalui /post/projects
         if ($request->is('post/projects*')) {
@@ -80,8 +89,8 @@ class ProjectController extends Controller
 
     public function create()
     {
-        $categories = Category::all();
-        $technologies = Technology::orderBy('name')->get();
+        $categories = Cache::remember('portfolio.categories', 3600, fn () => Category::orderBy('name')->get());
+        $technologies = Cache::remember('portfolio.technologies', 3600, fn () => Technology::orderBy('name')->get());
         return view('projects.create', compact('categories', 'technologies'));
     }
 
@@ -119,6 +128,9 @@ class ProjectController extends Controller
         $project = Project::create($validated);
         $project->technologies()->attach($technologyIds);
 
+        // Hapus cache dashboard/featured setelah data proyek bertambah
+        Cache::forget('portfolio.featured');
+
         return redirect()->route('post.projects.index')->with('success', 'Proyek berhasil ditambahkan!');
     }
 
@@ -131,8 +143,8 @@ class ProjectController extends Controller
     public function edit(string $id)
     {
         $project = Project::with('technologies')->findOrFail($id);
-        $categories = Category::all();
-        $technologies = Technology::orderBy('name')->get();
+        $categories = Cache::remember('portfolio.categories', 3600, fn () => Category::orderBy('name')->get());
+        $technologies = Cache::remember('portfolio.technologies', 3600, fn () => Technology::orderBy('name')->get());
         return view('projects.edit', compact('project', 'categories', 'technologies'));
     }
 
@@ -173,6 +185,9 @@ class ProjectController extends Controller
         $project->update($validated);
         $project->technologies()->sync($technologyIds);
 
+        // Hapus cache setelah data proyek diperbarui
+        Cache::forget('portfolio.featured');
+
         return redirect()->route('post.projects.index')->with('success', 'Proyek berhasil diperbarui!');
     }
 
@@ -180,6 +195,9 @@ class ProjectController extends Controller
     {
         $project = Project::findOrFail($id);
         $project->delete();
+
+        // Hapus cache setelah data proyek dihapus
+        Cache::forget('portfolio.featured');
 
         return redirect()->route('post.projects.index')->with('success', 'Proyek berhasil dihapus! (soft delete)');
     }
@@ -194,6 +212,8 @@ class ProjectController extends Controller
     {
         $project = Project::withTrashed()->findOrFail($id);
         $project->restore();
+
+        Cache::forget('portfolio.featured');
 
         return redirect()->route('projects.trash')->with('success', 'Proyek berhasil dipulihkan!');
     }
@@ -213,6 +233,8 @@ class ProjectController extends Controller
         }
 
         $project->forceDelete();
+
+        Cache::forget('portfolio.featured');
 
         return redirect()->route('projects.trash')->with('success', 'Proyek berhasil dihapus permanen!');
     }

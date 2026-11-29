@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Contact;
 use Illuminate\Http\Request;
+use App\Jobs\SendContactNotification;
 
 class ContactController extends Controller
 {
@@ -22,7 +23,11 @@ class ContactController extends Controller
         ]);
 
         Contact::create($validated);
+        $contact = Contact::create($validated);
 
-        return back()->with('success', 'Pesan berhasil dikirim. Terima kasih!');
+        // Kirim proses notifikasi ke antrean (background job)
+        SendContactNotification::dispatch($contact);
+
+return back()->with('success', 'Pesan berhasil dikirim. Terima kasih!');
     }
 }

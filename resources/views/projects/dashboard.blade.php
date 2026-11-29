@@ -2,6 +2,13 @@
 
 @section('content')
 <div class="space-y-6 my-auto w-full">
+    @if(session('success'))
+        <div class="p-4 rounded-xl border border-black bg-[#040084]/10 text-[#040084] font-medium text-sm flex justify-between items-center">
+            <span>{{ session('success') }}</span>
+            <button onclick="this.parentElement.remove()" class="text-[#040084] font-bold text-lg hover:text-black">&times;</button>
+        </div>
+    @endif
+
     <h1 class="text-4xl sm:text-5xl font-bold text-black">Dashboard</h1>
 
     {{-- Grid Card Statistik --}}
@@ -30,6 +37,81 @@
             </div>
         </a>
     </div>
+
+    {{-- Widget Admin: Status Cache & Queue (Latihan Mandiri Pertemuan 13) --}}
+    @if(auth()->check() && (auth()->user()->is_admin || auth()->user()->role === 'admin'))
+        @php
+            $cacheItems = [
+                'portfolio.featured'     => 'Dashboard & Featured Projects',
+                'portfolio.skills'       => 'Skills',
+                'portfolio.categories'   => 'Categories',
+                'portfolio.technologies' => 'Technologies',
+                'portfolio.experiences'  => 'Experiences',
+                'portfolio.educations'   => 'Educations',
+            ];
+            $pendingJobs = \Illuminate\Support\Facades\DB::table('jobs')->count();
+            $failedJobs  = \Illuminate\Support\Facades\DB::table('failed_jobs')->count();
+        @endphp
+
+        <div class="grid md:grid-cols-2 gap-6">
+            {{-- Widget Status Cache --}}
+            <div class="p-6 bg-white border border-black rounded-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-black">Status Cache</h2>
+                        <p class="text-xs text-slate-500">Status penyimpanan cache portofolio saat ini</p>
+                    </div>
+                    <form action="{{ route('admin.cache.clear') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="px-4 py-2 bg-[#040084] hover:bg-blue-900 text-white text-xs font-semibold rounded-xl transition shadow-sm">
+                            Bersihkan Cache
+                        </button>
+                    </form>
+                </div>
+
+                <div class="space-y-2.5 text-sm">
+                    @foreach($cacheItems as $key => $label)
+                        @php $exists = \Illuminate\Support\Facades\Cache::has($key); @endphp
+                        <div class="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
+                            <div>
+                                <span class="font-medium text-slate-800">{{ $label }}</span>
+                                <span class="block text-xs text-slate-400">{{ $key }}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full {{ $exists ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
+                                {{ $exists ? 'Active (HIT)' : 'Empty (MISS)' }}
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Widget Status Queue --}}
+            <div class="p-6 bg-white border border-black rounded-2xl flex flex-col justify-between space-y-4">
+                <div class="border-b border-slate-200 pb-3">
+                    <h2 class="text-xl font-bold text-black">Status Queue Worker</h2>
+                    <p class="text-xs text-slate-500">Antrean background job pengiriman notifikasi kontak</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 my-auto">
+                    <div class="p-5 bg-amber-50 border border-amber-200 rounded-2xl text-center">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Pending Jobs</span>
+                        <p class="text-4xl font-bold text-amber-900 mt-2">{{ $pendingJobs }}</p>
+                        <span class="text-xs text-amber-700 mt-1 block">Menunggu worker</span>
+                    </div>
+
+                    <div class="p-5 bg-rose-50 border border-rose-200 rounded-2xl text-center">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-rose-800">Failed Jobs</span>
+                        <p class="text-4xl font-bold text-rose-900 mt-2">{{ $failedJobs }}</p>
+                        <span class="text-xs text-rose-700 mt-1 block">Gagal diproses</span>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    Jalankan <code class="font-semibold text-slate-800">php artisan queue:work</code> di terminal terpisah untuk memproses antrean job.
+                </p>
+            </div>
+        </div>
+    @endif
 
     <div class="p-6 bg-white border border-black rounded-2xl space-y-4">
         <h2 class="text-xl font-bold text-black">Statistik Kategori</h2>

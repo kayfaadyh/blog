@@ -5,11 +5,13 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectGalleryController;
 use App\Http\Controllers\SkillController;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
-use App\Models\Project;
 use App\Http\Controllers\ProfileSayaController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ContactAdminController;
+use App\Models\Experience;
+use App\Models\Education;
 
 Route::get('/contact', function () {
     if (auth()->check() && (auth()->user()->role === 'admin' || auth()->user()->is_admin)) {
@@ -17,7 +19,8 @@ Route::get('/contact', function () {
     }
 
     return app(ContactController::class)->create();
-    })->name('contact');
+})->name('contact');
+
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');
@@ -27,7 +30,10 @@ Route::get('/', [DashboardController::class, 'index'])->name('home');
 Route::get('/home', [DashboardController::class, 'index']);
 
 Route::get('/about', function () {
-    return view('about');
+    $experiences = Cache::remember('portfolio.experiences', 3600, fn () => Experience::latest()->get());
+    $educations  = Cache::remember('portfolio.educations', 3600, fn () => Education::latest()->get());
+
+    return view('about', compact('experiences', 'educations'));
 })->name('about');
 
 Route::get('/education', function () {
@@ -38,11 +44,11 @@ Route::get('/dashboard', function () {
     return redirect()->route('home');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// 1. Route Publik / User Biasa
+// 1. Route Publik / User Biasa (Read-Only)
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
 
-// 2. Route khusus Admin (Trash, Restore, Force Delete, & Contacts)
+// 2. Route khusus Admin (Trash, Restore, Force Delete, Contacts, & Clear Cache)
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/post/projects/trash', [ProjectController::class, 'trash'])->name('projects.trash');
     Route::post('/post/projects/{id}/restore', [ProjectController::class, 'restore'])->name('post.projects.restore');
@@ -51,10 +57,21 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/contacts', [ContactAdminController::class, 'index'])->name('contacts.index');
     Route::get('/contacts/{contact}', [ContactAdminController::class, 'show'])->name('contacts.show');
     Route::delete('/contacts/{contact}', [ContactAdminController::class, 'destroy'])->name('contacts.destroy');
+
+    Route::post('/admin/cache/clear', function () {
+        Cache::forget('portfolio.featured');
+        Cache::forget('portfolio.skills');
+        Cache::forget('portfolio.categories');
+        Cache::forget('portfolio.technologies');
+        Cache::forget('portfolio.experiences');
+        Cache::forget('portfolio.educations');
+
+        return back()->with('success', 'Seluruh cache portofolio berhasil dibersihkan!');
+    })->name('admin.cache.clear');
 });
 
 // 3. Route Grup /post khusus Management Admin
-Route::prefix('post')->name('post.')->middleware('auth')->group(function () {
+Route::prefix('post')->name('post.')->middleware(['auth', 'admin'])->group(function () {
     Route::resource('dashboard', DashboardController::class);
     Route::resource('projects', ProjectController::class);
 
@@ -72,12 +89,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/post/profile-saya', [ProfileSayaController::class, 'show'])->name('profile.saya');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/contacts', [ContactAdminController::class, 'index'])->name('contacts.index');
-    Route::get('/contacts/{contact}', [ContactAdminController::class, 'show'])->name('contacts.show');
-    Route::delete('/contacts/{contact}', [ContactAdminController::class, 'destroy'])->name('contacts.destroy');
 });
 
 require __DIR__.'/auth.php';
