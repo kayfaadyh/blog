@@ -136,7 +136,11 @@ class ProjectController extends Controller
 
     public function show(string $id)
     {
-        $project = Project::with(['images', 'technologies'])->findOrFail($id);
+        $project = Project::with(['images', 'technologies'])
+            ->where('slug', $id)
+            ->when(is_numeric($id), fn ($q) => $q->orWhere('id', $id))
+            ->firstOrFail();
+
         return view('projects.show', compact('project'));
     }
 
