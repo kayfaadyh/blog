@@ -90,8 +90,10 @@ Route::prefix('post')->name('post.')->middleware(['auth', 'admin'])->group(funct
 
 // 4. Route khusus User Login (Profile)
 Route::middleware('auth')->group(function () {
-    Route::get('/post/profile-saya', [ProfileSayaController::class, 'show'])->name('profile.saya');
+    Route::get('/post/profile-saya', [ProfileController::class, 'edit'])->name('profile.saya');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
