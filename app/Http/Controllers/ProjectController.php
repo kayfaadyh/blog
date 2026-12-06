@@ -79,11 +79,6 @@ class ProjectController extends Controller
             return Technology::orderBy('name')->get();
         });
 
-        // Arahkan ke view admin jika diakses melalui /post/projects
-        if ($request->is('post/projects*')) {
-            return view('projects', compact('projects', 'categories', 'technologies'));
-        }
-
         return view('projects.index', compact('projects', 'categories', 'technologies'));
     }
 
