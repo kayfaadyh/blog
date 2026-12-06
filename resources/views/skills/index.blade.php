@@ -3,6 +3,18 @@
 @section('title', 'Skills - Kayfa Dyah Wulandari')
 
 @section('content')
+<style>
+    .btn-navy-hover {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        transition: all 0.2s ease;
+    }
+    .btn-navy-hover:hover {
+        background-color: #040084 !important;
+        color: #ffffff !important;
+    }
+</style>
+
 <div class="space-y-6 my-auto w-full">
 
     @if(session('success'))
@@ -17,7 +29,7 @@
         <h1 class="text-4xl sm:text-5xl font-bold text-black">Skills</h1>
 
         @if(auth()->check())
-            <a href="{{ route('post.skills.create') }}" class="px-5 py-2.5 bg-[#040084] hover:bg-blue-900 text-white font-medium text-sm rounded-xl transition shadow">
+            <a href="{{ route('post.skills.create') }}" class="btn-navy-hover px-5 py-2.5 font-semibold text-sm rounded-xl shadow-sm border border-gray-200 inline-block">
                 Tambah Skill Baru
             </a>
         @endif
@@ -32,7 +44,7 @@
                 </div>
 
                 @if(auth()->check())
-                    <a href="{{ route('post.skills.edit', $skill->id) }}" class="px-4 py-1.5 bg-[#040084] hover:bg-blue-900 text-white text-xs font-semibold rounded-lg transition">
+                    <a href="{{ route('post.skills.edit', $skill->id) }}" class="btn-navy-hover px-4 py-1.5 text-xs font-semibold rounded-xl shadow-sm border border-gray-200 inline-block">
                         Edit Skill
                     </a>
                 @endif

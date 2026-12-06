@@ -15,7 +15,7 @@
                     </a>
                 </div>
 
-                <!-- Navigation Links (Home, About, Education, Projects, Contact / Pesan Masuk) -->
+                <!-- Navigation Links (Home, About, Education, Projects, Post, Contact / Pesan Masuk) -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex items-center">
                     <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
                         {{ __('Home') }}
@@ -29,20 +29,27 @@
                         {{ __('Education') }}
                     </x-nav-link>
 
-                    {{-- Menu Projects --}}
+                    {{-- Menu Projects & Post --}}
                     @if($isAdmin)
                         <x-nav-link :href="route('post.projects.index')" :active="request()->routeIs('post.projects.*') || request()->routeIs('projects.index')">
                             {{ __('Projects') }}
                         </x-nav-link>
 
-                        {{-- Menu Pesan Masuk khusus Admin --}}
-                        <x-nav-link :href="route('contacts.index')" :active="request()->routeIs('contacts.*')" class="inline-flex items-center gap-1.5">
-                            <span>{{ __('Pesan Masuk') }}</span>
-                            @if($unreadMessagesCount > 0)
-                                <span class="px-2 py-0.5 text-[11px] font-bold leading-none bg-red-600 text-white rounded-full">
-                                    {{ $unreadMessagesCount }}
-                                </span>
-                            @endif
+                        {{-- Menu Post (Dashboard Statistik) khusus Admin --}}
+                        <x-nav-link :href="route('post.dashboard.index')" :active="request()->routeIs('post.dashboard.*')">
+                            {{ __('Post') }}
+                        </x-nav-link>
+
+                        {{-- Menu Pesan Masuk khusus Admin (Angka polos di pojok kanan atas) --}}
+                        <x-nav-link :href="route('contacts.index')" :active="request()->routeIs('contacts.*')">
+                            <span class="relative inline-block">
+                                {{ __('Pesan Masuk') }}
+                                @if($unreadMessagesCount > 0)
+                                    <span class="absolute -top-2 -right-3 text-[11px] font-bold text-red-600 leading-none">
+                                        {{ $unreadMessagesCount }}
+                                    </span>
+                                @endif
+                            </span>
                         </x-nav-link>
                     @else
                         <x-nav-link :href="route('projects.index')" :active="request()->routeIs('projects.index')">
@@ -91,7 +98,7 @@
                                 <x-dropdown-link :href="route('contacts.index')" class="flex items-center justify-between">
                                     <span>{{ __('Pesan Masuk') }}</span>
                                     @if($unreadMessagesCount > 0)
-                                        <span class="px-1.5 py-0.5 text-[11px] font-bold bg-red-100 text-red-700 rounded-full">
+                                        <span class="text-xs font-bold text-red-600">
                                             {{ $unreadMessagesCount }}
                                         </span>
                                     @endif
@@ -149,10 +156,14 @@
                     {{ __('Projects') }}
                 </x-responsive-nav-link>
 
+                <x-responsive-nav-link :href="route('post.dashboard.index')" :active="request()->routeIs('post.dashboard.*')">
+                    {{ __('Post') }}
+                </x-responsive-nav-link>
+
                 <x-responsive-nav-link :href="route('contacts.index')" :active="request()->routeIs('contacts.*')" class="flex items-center justify-between">
                     <span>{{ __('Pesan Masuk') }}</span>
                     @if($unreadMessagesCount > 0)
-                        <span class="px-2 py-0.5 text-xs font-bold bg-red-600 text-white rounded-full">
+                        <span class="text-xs font-bold text-red-600">
                             {{ $unreadMessagesCount }}
                         </span>
                     @endif

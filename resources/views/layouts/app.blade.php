@@ -15,7 +15,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
+        <div class="min-h-screen bg-gray-100 flex flex-col">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
@@ -28,10 +28,19 @@
             @endisset
 
             <!-- Page Content -->
-            <main class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <main class="flex-1 w-full py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {{ $slot ?? '' }}
                 @yield('content')
             </main>
+
+            <!-- Footer (Senada dengan Navbar) -->
+            <footer class="bg-white border-t border-gray-100 text-center py-6 mt-auto">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <p class="text-sm text-gray-500 font-medium">
+                        &copy; {{ date('Y') }} Kayfa Dyah. All rights reserved.
+                    </p>
+                </div>
+            </footer>
         </div>
     </body>
 </html>

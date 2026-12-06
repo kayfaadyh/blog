@@ -3,6 +3,18 @@
 @section('title', 'Projects - Kayfa Dyah Wulandari')
 
 @section('content')
+    <style>
+        .btn-navy-hover {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            transition: all 0.2s ease;
+        }
+        .btn-navy-hover:hover {
+            background-color: #040084 !important;
+            color: #ffffff !important;
+        }
+    </style>
+
     @php
         $isAdmin = auth()->check() && (auth()->user()->is_admin || auth()->user()->role === 'admin');
     @endphp
@@ -21,11 +33,11 @@
 
             @if($isAdmin)
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('post.projects.create') }}" class="px-5 py-2.5 bg-[#040084] hover:bg-blue-900 text-white font-medium text-sm rounded-xl transition shadow">
+                    <a href="{{ route('post.projects.create') }}" class="btn-navy-hover px-5 py-2.5 font-semibold text-sm rounded-xl shadow-sm border border-gray-200 inline-block">
                         Tambah Proyek Baru
                     </a>
 
-                    <a href="{{ route('projects.trash') }}" class="px-5 py-2.5 bg-[#040084] hover:bg-blue-900 text-white font-medium text-sm rounded-xl transition shadow">
+                    <a href="{{ route('projects.trash') }}" class="btn-navy-hover px-5 py-2.5 font-semibold text-sm rounded-xl shadow-sm border border-gray-200 inline-block">
                         Trash
                     </a>
                 </div>
@@ -80,12 +92,12 @@
 
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul atau deskripsi proyek..." class="w-full sm:flex-1 min-w-[200px] px-4 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#040084]" />
 
-            <button type="submit" class="w-full sm:w-auto px-6 py-2 bg-[#040084] hover:bg-blue-900 text-white font-medium text-sm rounded-xl transition shadow">
+            <button type="submit" class="btn-navy-hover w-full sm:w-auto px-6 py-2 font-semibold text-sm rounded-xl shadow-sm border border-gray-200">
                 Cari
             </button>
 
             @if(request()->hasAny(['search', 'category', 'technology', 'status', 'sort']))
-                <a href="{{ url()->current() }}" class="w-full sm:w-auto text-center px-4 py-2 border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium text-sm rounded-xl transition">
+                <a href="{{ url()->current() }}" class="btn-navy-hover w-full sm:w-auto text-center px-6 py-2 font-semibold text-sm rounded-xl shadow-sm border border-gray-200 inline-block">
                     Reset
                 </a>
             @endif

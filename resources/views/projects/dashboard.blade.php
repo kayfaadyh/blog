@@ -3,7 +3,7 @@
 @section('content')
 <div class="space-y-6 my-auto w-full">
     @if(session('success'))
-        <div class="p-4 rounded-xl border border-black bg-[#040084]/10 text-[#040084] font-medium text-sm flex justify-between items-center">
+        <div class="p-4 rounded-2xl bg-[#040084]/10 text-[#040084] font-medium text-sm flex justify-between items-center shadow-sm">
             <span>{{ session('success') }}</span>
             <button onclick="this.parentElement.remove()" class="text-[#040084] font-bold text-lg hover:text-black">&times;</button>
         </div>
@@ -21,10 +21,10 @@
         <x-stat-card label="Published" :value="$totalPublished" color="text-emerald-600" />
         <x-stat-card label="Draft" :value="$totalDraft" color="text-amber-600" />
 
-        {{-- Card Messages (Latihan 4) --}}
-        <a href="{{ route('contacts.index') }}" class="p-5 bg-white border border-black rounded-2xl flex flex-col justify-between hover:bg-slate-50 transition">
+        {{-- Card Messages --}}
+        <a href="{{ route('contacts.index') }}" class="p-6 bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between hover:shadow-md transition">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-medium text-slate-600">Messages</span>
+                <span class="text-xs font-medium uppercase tracking-wider text-gray-500">Messages</span>
                 @if($unreadMessages > 0)
                     <span class="px-2 py-0.5 text-xs font-semibold bg-red-100 text-red-700 rounded-full">
                         {{ $unreadMessages }} Unread
@@ -38,7 +38,7 @@
         </a>
     </div>
 
-    {{-- Widget Admin: Status Cache & Queue (Latihan Mandiri Pertemuan 13) --}}
+    {{-- Widget Admin: Status Cache & Queue --}}
     @if(auth()->check() && (auth()->user()->is_admin || auth()->user()->role === 'admin'))
         @php
             $cacheItems = [
@@ -55,8 +55,8 @@
 
         <div class="grid md:grid-cols-2 gap-6">
             {{-- Widget Status Cache --}}
-            <div class="p-6 bg-white border border-black rounded-2xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div class="p-6 bg-white rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
                         <h2 class="text-xl font-bold text-black">Status Cache</h2>
                         <p class="text-xs text-slate-500">Status penyimpanan cache portofolio saat ini</p>
@@ -86,38 +86,37 @@
             </div>
 
             {{-- Widget Status Queue --}}
-            <div class="p-6 bg-white border border-black rounded-2xl flex flex-col justify-between space-y-4">
-                <div class="border-b border-slate-200 pb-3">
+            <div class="p-6 bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col">
+                <div class="border-b border-slate-100 pb-3">
                     <h2 class="text-xl font-bold text-black">Status Queue Worker</h2>
                     <p class="text-xs text-slate-500">Antrean background job pengiriman notifikasi kontak</p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4 my-auto">
-                    <div class="p-5 bg-amber-50 border border-amber-200 rounded-2xl text-center">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Pending Jobs</span>
-                        <p class="text-4xl font-bold text-amber-900 mt-2">{{ $pendingJobs }}</p>
-                        <span class="text-xs text-amber-700 mt-1 block">Menunggu worker</span>
-                    </div>
+                <div class="flex-1 flex items-center justify-center py-6">
+                    <div class="grid grid-cols-2 gap-4 w-full">
+                        <div class="p-6 bg-amber-50/70 rounded-2xl text-center">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Pending Jobs</span>
+                            <p class="text-4xl font-bold text-amber-900 mt-2">{{ $pendingJobs }}</p>
+                            <span class="text-xs text-amber-700 mt-1 block">Menunggu worker</span>
+                        </div>
 
-                    <div class="p-5 bg-rose-50 border border-rose-200 rounded-2xl text-center">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-rose-800">Failed Jobs</span>
-                        <p class="text-4xl font-bold text-rose-900 mt-2">{{ $failedJobs }}</p>
-                        <span class="text-xs text-rose-700 mt-1 block">Gagal diproses</span>
+                        <div class="p-6 bg-rose-50/70 rounded-2xl text-center">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-rose-800">Failed Jobs</span>
+                            <p class="text-4xl font-bold text-rose-900 mt-2">{{ $failedJobs }}</p>
+                            <span class="text-xs text-rose-700 mt-1 block">Gagal diproses</span>
+                        </div>
                     </div>
                 </div>
-
-                <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    Jalankan <code class="font-semibold text-slate-800">php artisan queue:work</code> di terminal terpisah untuk memproses antrean job.
-                </p>
             </div>
         </div>
     @endif
 
-    <div class="p-6 bg-white border border-black rounded-2xl space-y-4">
+    {{-- Card Statistik Kategori --}}
+    <div class="p-6 bg-white rounded-2xl shadow-sm border border-gray-100 space-y-4">
         <h2 class="text-xl font-bold text-black">Statistik Kategori</h2>
         <div class="flex gap-4 flex-wrap">
             @foreach($categoriesWithCount as $category)
-                <div class="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <div class="px-4 py-2 bg-slate-50 rounded-xl text-sm">
                     <span class="font-bold text-black">{{ $category->name }}</span>: 
                     <span class="text-[#040084] font-semibold">{{ $category->projects_count }} Project</span>
                 </div>
@@ -126,21 +125,21 @@
     </div>
 
     {{-- Tabel 5 Project Terbaru --}}
-    <div class="p-6 bg-white border border-black rounded-2xl space-y-4">
+    <div class="p-6 bg-white rounded-2xl shadow-sm border border-gray-100 space-y-4">
         <h2 class="text-xl font-bold text-black">Project Terbaru</h2>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-700">
-                <thead class="bg-slate-100 text-slate-900 border-b border-slate-200">
+                <thead class="bg-slate-50 text-slate-900 border-b border-slate-100">
                     <tr>
-                        <th class="p-3">Judul</th>
+                        <th class="p-3 rounded-tl-xl">Judul</th>
                         <th class="p-3">Kategori</th>
                         <th class="p-3">Status</th>
-                        <th class="p-3">Tanggal</th>
+                        <th class="p-3 rounded-tr-xl">Tanggal</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($latestProjects as $project)
-                        <tr class="border-b border-slate-100">
+                        <tr class="border-b border-slate-100 last:border-0">
                             <td class="p-3 font-medium text-black">{{ $project->title }}</td>
                             <td class="p-3">{{ $project->category->name ?? $project->category ?? '-' }}</td>
                             <td class="p-3">

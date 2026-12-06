@@ -25,9 +25,13 @@ Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');
 
-Route::get('/', [DashboardController::class, 'index'])->name('home');
+Route::get('/', function () {
+    return view('home');
+})->name('home');
 
-Route::get('/home', [DashboardController::class, 'index']);
+Route::get('/home', function () {
+    return view('home');
+});
 
 Route::get('/about', function () {
     $experiences = Cache::remember('portfolio.experiences', 3600, fn () => Experience::latest()->get());
