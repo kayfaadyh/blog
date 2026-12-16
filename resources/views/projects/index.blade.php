@@ -73,7 +73,8 @@
             <select name="category" onchange="this.form.submit()" class="w-full sm:w-auto pl-4 pr-10 py-2 border border-slate-200 rounded-xl text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#040084]">
                 <option value="">Semua Kategori</option>
                 @foreach ($categories as $c)
-                    <option value="{{ $c->slug }}" {{ request('category') === $c->slug ? 'selected' : '' }}>
+                    @php $catVal = $c->slug ?: $c->name; @endphp
+                    <option value="{{ $catVal }}" {{ request('category') == $catVal ? 'selected' : '' }}>
                         {{ $c->name }}
                     </option>
                 @endforeach
@@ -83,7 +84,8 @@
             <select name="technology" onchange="this.form.submit()" class="w-full sm:w-auto pl-4 pr-10 py-2 border border-slate-200 rounded-xl text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#040084]">
                 <option value="">Semua Teknologi</option>
                 @foreach ($technologies as $tech)
-                    <option value="{{ $tech->slug ?? $tech->id }}" {{ request('technology') == ($tech->slug ?? $tech->id) ? 'selected' : '' }}>
+                    @php $techVal = $tech->slug ?: $tech->id; @endphp
+                    <option value="{{ $techVal }}" {{ request('technology') == $techVal ? 'selected' : '' }}>
                         {{ $tech->name }}
                     </option>
                 @endforeach
