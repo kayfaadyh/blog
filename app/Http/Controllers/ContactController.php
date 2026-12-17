@@ -22,12 +22,11 @@ class ContactController extends Controller
             'message' => 'required|min:10',
         ]);
 
-        Contact::create($validated);
         $contact = Contact::create($validated);
 
         // Kirim proses notifikasi ke antrean (background job)
         SendContactNotification::dispatch($contact);
 
-return back()->with('success', 'Pesan berhasil dikirim. Terima kasih!');
+        return back()->with('success', 'Pesan berhasil dikirim. Terima kasih!');
     }
 }
