@@ -198,7 +198,7 @@ class ProjectController extends Controller
         // Hapus cache setelah data proyek dihapus
         Cache::forget('portfolio.featured');
 
-        return redirect()->route('post.projects.index')->with('success', 'Proyek berhasil dihapus! (soft delete)');
+        return redirect()->route('post.projects.index')->with('success', 'Proyek berhasil dihapus!');
     }
 
     public function trash()
